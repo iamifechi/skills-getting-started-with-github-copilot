@@ -82,3 +82,23 @@ def test_signup_returns_404_for_unknown_activity(client):
     # Assert
     assert response.status_code == 404
     assert response.json() == expected_error
+
+
+def test_signup_rejects_duplicate_participant(client, activity_data):
+    # Arrange
+    email = "michael@mergington.edu"
+    expected_error = {
+        "detail": "Student is already signed up for this activity"
+    }
+    expected_participants = activity_data["Chess Club"]["participants"].copy()
+
+    # Act
+    response = client.post(
+        "/activities/Chess Club/signup",
+        params={"email": email},
+    )
+
+    # Assert
+    assert response.status_code == 400
+    assert response.json() == expected_error
+    assert activity_data["Chess Club"]["participants"] == expected_participants
